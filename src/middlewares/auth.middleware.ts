@@ -7,11 +7,7 @@ export interface AuthenticatedRequest extends Request {
   user?: { id: string; role: string; email: string };
 }
 
-export const authenticate = (
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-) => {
+export const authenticate = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader) return res.status(401).json({ message: "No token provided" });
 
@@ -41,5 +37,3 @@ export const authorize = (roles: Role[]) => {
     next();
   };
 };
-
-

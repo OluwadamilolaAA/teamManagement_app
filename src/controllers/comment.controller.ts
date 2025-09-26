@@ -1,77 +1,59 @@
-import { Response } from "express";
-import { Comment } from "../models/comment.schema";
+// src/controllers/comment.controller.ts
+import { Response, NextFunction } from "express";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware";
+import { commentService } from "../services";
+import { AppError } from "../utils/error";
 
-// Add a new comment
-export const addComment = async (req: AuthenticatedRequest, res: Response) => {
+export const createComment = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => {
   try {
-    const { taskId } = req.params;
-    const { content } = req.body;
-
-    const comment = new Comment({
-      content,
-      task: taskId,
-      author: req.user?.id,
-    });
-
-    await comment.save();
+    const comment = await commentService.createComment(req.body, req.user?.id);
     res.status(201).json(comment);
   } catch (err) {
-    res.status(500).json({ message: "Error adding comment", error: err });
+    next(err);
   }
 };
 
-// Get all comments for a task
-export const getCommentsByTask = async (req: AuthenticatedRequest, res: Response) => {
+export const getComments = async (
+  _req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => {
   try {
-    const { taskId } = req.params;
-
-    const comments = await Comment.find({ task: taskId })
-      .populate("author", "username email")
-      .populate("task", "title");
-
+    const comments = await commentService.getComments();
     res.json(comments);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching comments", error: err });
+    next(err);
   }
 };
 
-// Update a comment (author only)
-export const updateComment = async (req: AuthenticatedRequest, res: Response) => {
+export const updateComment = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => {
   try {
-    const { id } = req.params;
-
-    const comment = await Comment.findById(id);
-    if (!comment) return res.status(404).json({ message: "Comment not found" });
-
-    if (comment.author.toString() !== req.user?.id) {
-      return res.status(403).json({ message: "Not authorized to edit this comment" });
-    }
-
-    comment.content = req.body.content || comment.content;
-    await comment.save();
-
+    const comment = await commentService.updateComment(req.params.id, req.body);
+    if (!comment) throw new AppError("Comment not found", 404);
     res.json(comment);
   } catch (err) {
-    res.status(500).json({ message: "Error updating comment", error: err });
+    next(err);
   }
 };
 
-// Delete a comment (author or admin)
-export const deleteComment = async (req: AuthenticatedRequest, res: Response) => {
+export const deleteComment = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => {
   try {
-    const { id } = req.params;
-
-    const comment = await Comment.findById(id);
-    if (!comment) return res.status(404).json({ message: "Comment not found" });
-
-    if (comment.author.toString() !== req.user?.id && req.user?.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to delete this comment" });
-    }
-
-    await comment.deleteOne();
+    const comment = await commentService.deleteComment(req.params.id);
+    if (!comment) throw new AppError("Comment not found", 404);
     res.json({ message: "Comment deleted successfully" });
   } catch (err) {
-    res.status(500).json({ message: "Error deleting comment", error: err });
+    next(err);
   }
 };

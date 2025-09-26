@@ -1,0 +1,14 @@
+export class AppError extends Error {
+  statusCode: number;
+  success: boolean;
+
+  constructor(message: string, statusCode: number) {
+    super(message);
+    this.statusCode = statusCode;
+    this.success = false;
+
+    // Ensure instanceof works after transpile
+    Object.setPrototypeOf(this, new.target.prototype);
+    Error.captureStackTrace(this, this.constructor);
+  }
+}

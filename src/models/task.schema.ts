@@ -16,48 +16,48 @@ export interface ITask extends Document {
   createdBy: Types.ObjectId | IUser;
   createdAt: Date;
   updatedAt: Date;
-  assignedType: "user" | "team"; 
+  assignedType: "user" | "team";
 }
 
 const taskSchema = new Schema<ITask>(
   {
-    title: { 
-        type: String, 
-        required: true, 
-        trim: true 
+    title: {
+      type: String,
+      required: true,
+      trim: true,
     },
-    description: { 
-        type: String 
+    description: {
+      type: String,
     },
-    status: { 
-        type: String, 
-        enum: ["pending", "in-progress", "done"], 
-        default: "pending" 
+    status: {
+      type: String,
+      enum: ["pending", "in-progress", "done"],
+      default: "pending",
     },
-    priority: { 
-        type: String, 
-        enum: ["low", "medium", "high"], 
-        default: "medium" 
+    priority: {
+      type: String,
+      enum: ["low", "medium", "high"],
+      default: "medium",
     },
     assignedTo: [
       {
         type: Schema.Types.ObjectId,
         ref: "User",
-        required: true
+        required: true,
       },
     ],
-    team: { 
-        type: Schema.Types.ObjectId, 
-        ref: "Team", 
-        required: true 
+    team: {
+      type: Schema.Types.ObjectId,
+      ref: "Team",
+      required: true,
     },
-    dueDate: { 
-        type: Date 
+    dueDate: {
+      type: Date,
     },
-    createdBy: { 
-        type: Schema.Types.ObjectId, 
-        ref: "User", 
-        required: true 
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
     assignedType: {
       type: String,

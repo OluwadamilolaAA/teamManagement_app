@@ -1,19 +1,22 @@
 import dotenv from "dotenv";
-dotenv.config();
 
+dotenv.config();
 import express from "express";
 import connectDB from "./config/db";
 import cors from "cors";
 import morgan from "morgan";
+import { setupSwagger } from "./config/swagger";
 
 import userRoutes from "./routes/user.routes";
 import adminRoutes from "./routes/admin.routes";
 import teamRoutes from "./routes/team.routes";
 import taskRoutes from "./routes/task.routes";
+import { errorHandler } from "./middlewares/error.middleware";
 
 const app = express();
 
-connectDB()
+// Connect DB
+connectDB();
 
 const PORT = process.env.PORT || 3500;
 
@@ -31,6 +34,16 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/teams", teamRoutes);
 app.use("/api/tasks", taskRoutes);
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// Swagger setup
+setupSwagger(app);
+
+// Error handler
+app.use(errorHandler);
+
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

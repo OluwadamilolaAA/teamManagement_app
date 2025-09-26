@@ -1,107 +1,66 @@
-// controllers/task.controller.ts
-import { Request, Response } from "express";
-import { Task } from "../models/task.schema";
-import { Team } from "../models/team.schema";
+import { Response, NextFunction } from "express";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware";
+import * as taskService from "../services";
+import { AppError } from "../utils/error";
 
-export const createTask = async (req: AuthenticatedRequest, res: Response) => {
+export const createTask = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    const { title, description, priority, assignedTo, team, dueDate, assignedType } = req.body;
-
-    let assignedUsers = [];
-
-    // check if assignedType is "team"
-    if (assignedType === "team") {
-      const teamDoc = await Team.findById(team).populate("members", "_id");
-      if (!teamDoc) {
-        return res.status(404).json({ message: "Team not found" });
-      }
-      // take all user IDs from the team
-      assignedUsers = teamDoc.members.map((member: any) => member._id);
-    } else {
-      // assignedType = "user" → use the provided user ID(s)
-      assignedUsers = Array.isArray(assignedTo) ? assignedTo : [assignedTo];
-    }
-
-    const task = new Task({
-      title,
-      description,
-      priority,
-      assignedTo : assignedUsers,
-      team,
-      dueDate,
-      createdBy: req.user?.id,
-      assignedType
-    });
-    await task.save();
+    const task = await taskService.taskService.createTask(req.body, req.user?.id);
     res.status(201).json(task);
   } catch (err) {
-    res.status(500).json({ message: "Error creating task", error: err });
+    next(err);
   }
 };
 
-// Get all tasks
-export const getTasks = async (_req: AuthenticatedRequest, res: Response) => {
+export const getTasks = async (_req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    const tasks = await Task.find()
-      .populate("assignedTo", "username email")
-      .populate("team", "name");
+    const tasks = await taskService.taskService.getTasks();
     res.json(tasks);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching tasks", error: err });
+    next(err);
   }
 };
 
-// Get single task
-export const getTaskById = async (req: AuthenticatedRequest, res: Response) => {
+export const getTaskById = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    const task = await Task.findById(req.params.id)
-      .populate("assignedTo", "username email")
-      .populate("team", "name");
-    if (!task) return res.status(404).json({ message: "Task not found" });
+    const task = await taskService.taskService.getTaskById(req.params.id);
+    if (!task) throw new AppError("Team not found", 404);
     res.json(task);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching task", error: err });
+    next(err);
   }
 };
 
-// Update task details
-export const updateTask = async (req: AuthenticatedRequest, res: Response) => {
+export const updateTask = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    const task = await Task.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
-    if (!task) return res.status(404).json({ message: "Task not found" });
+    const task = await taskService.taskService.updateTask(req.params.id, req.body);
+    if (!task) throw new AppError("Team not found", 404);
     res.json(task);
   } catch (err) {
-    res.status(500).json({ message: "Error updating task", error: err });
+    next(err);
   }
 };
 
-
-export const updateTaskStatus = async (req: AuthenticatedRequest, res: Response) => {
+export const updateTaskStatus = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => {
   try {
-    const task = await Task.findByIdAndUpdate(
-      req.params.id,
-      { status: req.body.status },
-      { new: true }
-    );
-    if (!task) return res.status(404).json({ message: "Task not found" });
+    const task = await taskService.taskService.updateTaskStatus(req.params.id, req.body.status);
+    if (!task) throw new AppError("Team not found", 404);
     res.json(task);
   } catch (err) {
-    res.status(500).json({ message: "Error updating task", error: err });
+    next(err);
   }
 };
 
-// Delete task
-export const deleteTask = async (req: AuthenticatedRequest, res: Response) => {
+export const deleteTask = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    const task = await Task.findByIdAndDelete(req.params.id);
-    if (!task) return res.status(404).json({ message: "Task not found" });
+    const task = await taskService.taskService.deleteTask(req.params.id);
+    if (!task) throw new AppError("Team not found", 404);
     res.json({ message: "Task deleted successfully" });
   } catch (err) {
-    res.status(500).json({ message: "Error deleting task", error: err });
+    next(err);
   }
 };

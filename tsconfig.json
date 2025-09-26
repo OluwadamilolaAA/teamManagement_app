@@ -8,8 +8,10 @@
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "skipLibCheck": true,
-    "baseUrl": "./src"
+    "baseUrl": "./src",
+    "outDir": "./dist",       // 👈 add this
+    "rootDir": "./src"        // 👈 add this so only src is compiled
   },
-  "include": ["src"],
+  "include": ["src/**/*", "tests/**/*"],
   "exclude": ["node_modules", "dist"]
 }

@@ -12,20 +12,20 @@ export interface IComment extends Document {
 
 const commentSchema = new Schema<IComment>(
   {
-    content: { 
-        type: String, 
-        required: true, 
-        trim: true 
+    content: {
+      type: String,
+      required: true,
+      trim: true,
     },
-    task: { 
-        type: Schema.Types.ObjectId, 
-        ref: "Task", 
-        required: true 
+    task: {
+      type: Schema.Types.ObjectId,
+      ref: "Task",
+      required: true,
     },
-    author: { 
-        type: Schema.Types.ObjectId, 
-        ref: "User", 
-        required: true 
+    author: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
   },
   { timestamps: true }

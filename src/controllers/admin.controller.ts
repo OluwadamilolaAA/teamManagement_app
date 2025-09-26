@@ -1,42 +1,37 @@
-// controllers/user.controller.ts
-import { Request, Response } from "express";
-import { User } from "../models/user.schema"
+import { Request, Response, NextFunction } from "express";
+import { adminService } from "../services";
+import { AppError } from "../utils/error";
 
-export const getUsers = async (_req: Request, res: Response) => {
-  const users = await User.find().select("-password");
-  res.json(users);
-};
-
-export const getUserById = async (req: Request, res: Response) => {
-  const user = await User.findById(req.params.id).select("-password");
-  if (!user) return res.status(404).json({ message: "User not found" });
-  res.json(user);
-};
-
-export const promoteUser = async (req: Request, res: Response) => {
-  const { role } = req.body;
-  const { id } = req.params;
-
-  if (!["admin", "manager"].includes(role)) {
-    return res.status(400).json({ message: "Invalid role" });
-  }
-
-  try {
-    const user = await User.findByIdAndUpdate(
-      id,
-      { role },
-      { new: true }
-    );
-
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+// Wrap all controller functions in an object
+export const adminController = {
+  getUsers: async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const users = await adminService.getUsers();
+      res.json(users);
+    } catch (err) {
+      next(err);
     }
+  },
 
-    res.status(200).json({
-      message: `User promoted to ${role}`,
-      user
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Server error" });
-  }
+  getUserById: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user = await adminService.getUserById(req.params.id);
+      if (!user) throw new AppError("Team not found", 404);
+      res.json(user);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  promoteUser: async (req: Request, res: Response, next: NextFunction) => {
+    const { role } = req.body;
+    const { id } = req.params;
+
+    try {
+      const user = await adminService.promoteUser(id, role);
+      res.status(200).json({ message: `User promoted to ${role}`, user });
+    } catch (err) {
+      next(err);
+    }
+  },
 };
